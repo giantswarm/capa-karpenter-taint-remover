@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Narrow the network policy to the kube-apiserver and deny ingress, as a `CiliumNetworkPolicy` with a plain `NetworkPolicy` fallback.
+
 ### Fixed
 
 - CI: push the image to the China registry from `sync-china-registry` (`split-china-push: true`).
