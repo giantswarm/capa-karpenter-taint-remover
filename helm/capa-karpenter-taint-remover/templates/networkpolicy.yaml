@@ -1,15 +1,50 @@
+{{- $namespace := include "resource.default.namespace" . }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "resource.networkPolicy.name" . }}
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "labels.selector" . | nindent 6 }}
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Reads its node and removes the unwanted taints.
+    - toEntities:
+        - kube-apiserver
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Serves nothing: deny all ingress.
+    - {}
+  {{- end }}
+{{- else }}
 kind: NetworkPolicy
 apiVersion: networking.k8s.io/v1
 metadata:
   name: {{ include "resource.networkPolicy.name" . }}
-  namespace: {{ include "resource.default.namespace" . }}
+  namespace: {{ $namespace }}
   labels:
     {{- include "labels.common" . | nindent 4 }}
 spec:
   podSelector:
     matchLabels:
       {{- include "labels.selector" . | nindent 6 }}
-  egress:
-  - {}
   policyTypes:
+  - Ingress
   - Egress
+  egress:
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+{{- end }}
